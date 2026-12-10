@@ -48,3 +48,15 @@ func max(xs []int) int {
 	}
 	return m
 }
+
+// NaiveAlloc 还原“查找与置位分离”的朴素分配器：并发下两个分配者
+// 可能先查到同一块、再各自置位，从而重复分配。仅用于故障复现对照。
+func NaiveAlloc(b *Bitmap, from, to int) (int, bool) {
+	for i := from; i < to; i++ {
+		if !b.bits[i] { // 读到空闲（未加锁）
+			b.bits[i] = true // 随后置位，两步之间可被抢占
+			return i, true
+		}
+	}
+	return 0, false
+}
