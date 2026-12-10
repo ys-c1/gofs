@@ -1,10 +1,15 @@
 // Package link 管理硬链接计数。
 package link
 
-import "gofs/internal/model"
+import (
+	"sync"
 
-// Table 是链接计数表。
+	"gofs/internal/model"
+)
+
+// Table 是链接计数表。所有操作在锁内完成，并发下不会丢失更新。
 type Table struct {
+	mu   sync.Mutex
 	refs map[int]int
 }
 
@@ -16,6 +21,8 @@ func (t *Table) Create(ino int) error {
 	if ino < 0 {
 		return model.ErrBadOption
 	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	if _, ok := t.refs[ino]; ok {
 		return model.ErrBadOption
 	}
@@ -25,6 +32,8 @@ func (t *Table) Create(ino int) error {
 
 // Link 增加链接。
 func (t *Table) Link(ino int) error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	if _, ok := t.refs[ino]; !ok {
 		return model.ErrNotFound
 	}
@@ -34,6 +43,8 @@ func (t *Table) Link(ino int) error {
 
 // Unlink 减少链接，归零返回 true 表示可回收。
 func (t *Table) Unlink(ino int) (bool, error) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	n, ok := t.refs[ino]
 	if !ok {
 		return false, model.ErrNotFound
@@ -48,4 +59,8 @@ func (t *Table) Unlink(ino int) (bool, error) {
 }
 
 // Count 返回链接数。
-func (t *Table) Count(ino int) int { return t.refs[ino] }
+func (t *Table) Count(ino int) int {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.refs[ino]
+}

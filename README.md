@@ -10,3 +10,4 @@
 | `internal/journal` | redo 日志、提交与检查点 |
 | `internal/dir` | 目录项与路径解析 |
 | `internal/fsck` | 一致性扫描，输出孤儿与不一致 |
+| `internal/hardlink` | 硬链接生命周期：共享数据块、计数与名字一致、最后链接删除即回收 |
