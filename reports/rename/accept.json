@@ -1,0 +1,221 @@
+{
+  "rid": "reczz28juXWUZVjY",
+  "module": "internal/rename",
+  "started_at": "2026-12-11T04:39:59.484009799+08:00",
+  "duration_s": 0.906422887,
+  "go_version": "go1.26.8",
+  "goarch": "amd64",
+  "cpus": 16,
+  "overall_pass": true,
+  "latency_budget_ms": 20,
+  "gates": [
+    {
+      "name": "no_overwrite_explicit_failure_1200",
+      "requirement": "目标已存在且不覆盖时明确失败（model.ErrInUse）",
+      "threshold": "1200/1200 返回 ErrInUse",
+      "measured": 1200,
+      "unit": "rejected",
+      "pass": true,
+      "hard": true,
+      "detail": "成对碰撞 1200/1200 次明确失败",
+      "metrics": {
+        "attempts": 1200,
+        "rejected": 1200
+      }
+    },
+    {
+      "name": "zero_silent_drops_1200",
+      "requirement": "被拒改名不得静默丢弃/改动任何原文件",
+      "threshold": "lost == 0 且 changed == 0（两种碰撞形态）",
+      "measured": {
+        "paired_changed": 0,
+        "paired_lost": 0,
+        "shared_changed": 0,
+        "shared_lost": 0
+      },
+      "unit": "entries",
+      "pass": true,
+      "hard": true,
+      "detail": "成对形态丢失=0 改动=0；共用目标形态丢失=0 改动=0，目标节点号保持 999",
+      "metrics": {
+        "paired": {
+          "changed": 0,
+          "lost": 0
+        },
+        "shared": {
+          "changed": 0,
+          "lost": 0,
+          "target_ino": 999
+        }
+      }
+    },
+    {
+      "name": "cross_dir_rename_latency_under_20ms",
+      "requirement": "跨目录改名单次耗时不超过 20ms（事故基线 ~300ms）",
+      "threshold": "median \u003c= 20ms 且 p99 \u003c= 20ms",
+      "measured": {
+        "max_ms": 0.004083,
+        "mean_ms": 0.000345,
+        "median_ms": 0.000316,
+        "p95_ms": 0.000501,
+        "p99_ms": 0.00062
+      },
+      "unit": "ms",
+      "pass": true,
+      "hard": true,
+      "detail": "树大小=100033，采样 300 次；median=0.0003ms p99=0.0006ms max=0.0041ms（预算 20ms，余量 \u003e32259x）",
+      "metrics": {
+        "budget_ms": 20,
+        "samples": 300,
+        "stats_ms": {
+          "max": 0.004083,
+          "median": 0.000316,
+          "p95": 0.000501,
+          "p99": 0.00062
+        },
+        "tree_entries": 100033
+      }
+    },
+    {
+      "name": "cross_dir_entry_count_consistent",
+      "requirement": "成功跨目录改名后目录项数一致（事故现象：少 1）",
+      "threshold": "每次改名后 Len 不变；源目录 -N、目标目录 +N；回读节点号全对",
+      "measured": {
+        "bad_readback": 0,
+        "count_violations": 0,
+        "dst_direct_children": 300,
+        "len": 100033,
+        "src_direct_children": 99700,
+        "want_len": 100033
+      },
+      "unit": "entries",
+      "pass": true,
+      "hard": true,
+      "detail": "Len=100033（基线 100033）；/work/src=99700（期望 99700）、/work/dst=300（期望 300）；计数违约=0 回读错误=0"
+    },
+    {
+      "name": "concurrent_existing_target_all_reject",
+      "requirement": "并发改名撞已存在目标：节点号一致、零覆盖零丢失",
+      "threshold": "128 次并发调用全部 ErrInUse，目标/源节点号不变",
+      "measured": {
+        "calls": 128,
+        "rejected": 128,
+        "unexpected": 0
+      },
+      "unit": "calls",
+      "pass": true,
+      "hard": true,
+      "detail": "拒绝=128 意外=0 回读一致=true"
+    },
+    {
+      "name": "concurrent_fresh_target_single_winner",
+      "requirement": "并发改名到同一新目标：原子提交，恰好一个赢家且节点号合法",
+      "threshold": "wins==1, ErrInUse==63, 目标 ino∈源集合, 恰好一个源消失, Len==65",
+      "measured": {
+        "dst_ino": 163,
+        "err_in_use": 63,
+        "len": 65,
+        "missing_sources": 1,
+        "other": 0,
+        "wins": 1
+      },
+      "unit": "rounds",
+      "pass": true,
+      "hard": true,
+      "detail": "赢家=1 竞争失败=63 目标节点号=163 消失源=1 Len=65"
+    },
+    {
+      "name": "concurrent_overwrite_storm_inode_valid",
+      "requirement": "并发覆盖改名后目标节点号必为某源节点号，计数按覆盖语义收敛",
+      "threshold": "failures==0, 目标 ino∈{100..163}, 源全消失, Len==2",
+      "measured": {
+        "dst_ino": 137,
+        "failures": 0,
+        "len": 2,
+        "sources_left": 0
+      },
+      "unit": "storm",
+      "pass": true,
+      "hard": true,
+      "detail": "失败=0 存活目标节点号=137 残留源=0 Len=2"
+    },
+    {
+      "name": "long_run_reject_boundary_no_degradation",
+      "requirement": "目标存在边界长期运行：始终明确失败、状态不变、延迟不退化",
+      "threshold": "20000 次全部 ErrInUse；p99 ≤ 20ms；末段中位/首段中位无数量级退化",
+      "measured": {
+        "first_quarter_median_ns": 45,
+        "last_quarter_median_ns": 44,
+        "max_ms": 0.022245,
+        "median_ns": 45,
+        "p99_ms": 0.000047
+      },
+      "unit": "calls",
+      "pass": true,
+      "hard": true,
+      "detail": "坏结果=0 Len=3；median=45ns p99=0.0000ms max=0.0222ms；首段中位=45ns 末段中位=44ns"
+    },
+    {
+      "name": "long_run_concurrent_boundary_soak",
+      "requirement": "16 并发在目标存在边界持续 32000 次调用无异常、计数不变",
+      "threshold": "fails==0 且 Len==3",
+      "measured": {
+        "avg_ns": 40.61159375,
+        "calls": 32000,
+        "fails": 0,
+        "wall_ms": 1.299571
+      },
+      "unit": "calls",
+      "pass": true,
+      "hard": true,
+      "detail": "32000 次调用 wall=1.30ms，均值 41ns/次"
+    },
+    {
+      "name": "long_run_pingpong_count_drift",
+      "requirement": "反复覆盖改名 5000 轮节点号跟随、目录项数恒定",
+      "threshold": "bad==0；每轮 DirEntryCount(/pp)==1 且 Len==2",
+      "measured": 0,
+      "unit": "violations",
+      "pass": true,
+      "hard": true,
+      "detail": "5000 轮 a\u003c-\u003eb 覆盖改名后节点号始终为 42，/pp 直接子项恒为 1"
+    }
+  ],
+  "diagnosis": {
+    "batch_500k_x100": {
+      "entries": 500000,
+      "indexed_batch_ms": 0.159559,
+      "indexed_per_op_us": 1.59,
+      "naive_batch_ms": 414.288884,
+      "naive_per_op_ms": 4.14288884,
+      "prompt_baseline_ms": 300,
+      "renames": 100,
+      "speedup_x": 2596.46202345214
+    },
+    "root_cause": "旧 Rename 的 isDir 每次遍历全部 entries 做前缀比较，单次改名 O(条目数)；跨目录改名 300ms 来自大目录下多次全表扫描",
+    "scaling": [
+      {
+        "entries": 10000,
+        "naive_median_us": 60.023,
+        "naive_p99_us": 62.653,
+        "indexed_median_us": 0.331,
+        "speedup_median_x": 181.33836858006043
+      },
+      {
+        "entries": 40000,
+        "naive_median_us": 264.581,
+        "naive_p99_us": 354.301,
+        "indexed_median_us": 0.87,
+        "speedup_median_x": 304.116091954023
+      },
+      {
+        "entries": 100000,
+        "naive_median_us": 550.659,
+        "naive_p99_us": 987.127,
+        "indexed_median_us": 0.859,
+        "speedup_median_x": 641.046565774156
+      }
+    ],
+    "summary": "50 万条目下 100 次跨目录改名：旧扫描整批 414.3ms（单次要 ~4.14ms 扫描，批次量级对应题面 300ms），索引版整批 0.160ms"
+  }
+}
