@@ -1,0 +1,5 @@
+/bin/
+*.test
+*.out
+/artifacts/dualwrite-migration/run/
+/tmp/
