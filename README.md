@@ -10,3 +10,4 @@
 | `internal/journal` | redo 日志、提交与检查点 |
 | `internal/dir` | 目录项与路径解析 |
 | `internal/fsck` | 一致性扫描，输出孤儿与不一致 |
+| `internal/livecheck` | 并发写入下的在线一致性检查（事务化元数据 + 带版本复核） |

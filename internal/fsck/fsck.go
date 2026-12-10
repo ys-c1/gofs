@@ -1,8 +1,6 @@
 // Package fsck 做一致性扫描。
 package fsck
 
-import "gofs/internal/model"
-
 // Report 是检查结果。
 type Report struct {
 	Orphans     []int
@@ -39,8 +37,11 @@ func Check(inodes map[int]int, dirs map[string]int) Report {
 func Clean(inodes map[int]int, r Report) (int, error) {
 	n := 0
 	for _, ino := range r.Orphans {
+		if _, ok := inodes[ino]; !ok {
+			continue
+		}
 		delete(inodes, ino)
 		n++
 	}
-	return n, model.ErrBadOption
+	return n, nil
 }
