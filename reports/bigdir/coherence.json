@@ -1,0 +1,69 @@
+{
+  "scenario": "coherence",
+  "started_at": "2026-12-11T02:26:46+08:00",
+  "duration_s": 10.002399047,
+  "host": {
+    "cpus": 16,
+    "go_version": "go1.26.8",
+    "goarch": "amd64",
+    "mem_available_mb_at_start": 1786,
+    "mem_total_mb": 7837,
+    "os": "linux"
+  },
+  "config": {
+    "duration_s": 10,
+    "names": 2048,
+    "readers": 12,
+    "writers": 6
+  },
+  "gates": [
+    {
+      "name": "concurrent_reads_coherent",
+      "requirement": "并发创建删除交错时，读到的节点号都属于该名字 Create 登记集合（无串名/错节点）",
+      "threshold": "bad_reads == 0",
+      "measured": 0,
+      "unit": "bad reads",
+      "pass": true,
+      "hard": true,
+      "detail": " reads=20565807 notfound=10280428 creates=395174 deletes=396220"
+    },
+    {
+      "name": "concurrent_write_errors_expected_only",
+      "requirement": "除 ErrExists/ErrNotFound 这类竞争结果外不得有意外错误",
+      "threshold": "unexpected_errors == 0",
+      "measured": 0,
+      "unit": "errors",
+      "pass": true,
+      "hard": true
+    },
+    {
+      "name": "concurrent_read_p99_under_2ms",
+      "requirement": "写者持续创建删除时，读者 p99 仍不超过 2ms",
+      "threshold": "contended p99 \u003c= 2000 us",
+      "measured": 90.157,
+      "unit": "us",
+      "pass": true,
+      "hard": true,
+      "detail": "采样 240000 次读延迟"
+    },
+    {
+      "name": "steady_phase_exact_node_numbers",
+      "requirement": "稳定映射下 16 读者并发回读 48000 次节点号全一致",
+      "threshold": "steady_bad == 0",
+      "measured": 0,
+      "unit": "bad reads",
+      "pass": true,
+      "hard": true
+    },
+    {
+      "name": "coherence_duration_completed",
+      "requirement": "并发阶段按配置时长跑完（≥90%）",
+      "threshold": "elapsed \u003e= 9s",
+      "measured": 10.002399047,
+      "unit": "s",
+      "pass": true,
+      "hard": true
+    }
+  ],
+  "pass": true
+}

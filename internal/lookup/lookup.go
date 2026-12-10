@@ -57,6 +57,21 @@ func (ix *Index) Find(name string) (int, error) {
 	return 0, model.ErrNotFound
 }
 
+// Delete 按名字摘除桶内目录项并真缩切片；不存在返回 model.ErrNotFound。
+// 这是事故基线（固定桶数拉链索引）此前缺少的删除路径，供 bigdir 的
+// 故障复现与对照实验使用。
+func (ix *Index) Delete(name string) error {
+	b := ix.hash(name)
+	s := ix.buckets[b]
+	for i, x := range s {
+		if x.Name == name {
+			ix.buckets[b] = append(s[:i], s[i+1:]...)
+			return nil
+		}
+	}
+	return model.ErrNotFound
+}
+
 // Longest 返回最长桶长度。
 func (ix *Index) Longest() int {
 	max := 0

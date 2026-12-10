@@ -1,0 +1,81 @@
+{
+  "scenario": "naive",
+  "started_at": "2026-12-11T02:21:11+08:00",
+  "duration_s": 1.565006984,
+  "host": {
+    "cpus": 16,
+    "go_version": "go1.26.8",
+    "goarch": "amd64",
+    "mem_available_mb_at_start": 2716,
+    "mem_total_mb": 7837,
+    "os": "linux"
+  },
+  "config": {
+    "hash": "polynomial h=(h*31+c)%B over runes (internal/lookup)",
+    "naive_buckets": 420,
+    "target_entries": 500000
+  },
+  "gates": [
+    {
+      "name": "naive_full_chain_reaches_1000",
+      "requirement": "复现题面“最长链 1200”量级的千级冲突链",
+      "threshold": "full_max_chain \u003e= 1000",
+      "measured": 2103,
+      "unit": "nodes",
+      "pass": true,
+      "hard": true,
+      "detail": "满载 500000 项，装载 1.21s；题面观测最长链 1200"
+    },
+    {
+      "name": "naive_postdelete_chain_still_huge",
+      "requirement": "删除一半后链长仍是 40 验收线的数十倍",
+      "threshold": "post_delete_max_chain \u003e= 400",
+      "measured": 1091,
+      "unit": "nodes",
+      "pass": true,
+      "hard": true,
+      "detail": "删除前 250000 项耗时 0.32s；删半后最长链 1091（题面 1200，验收线 40）"
+    },
+    {
+      "name": "naive_postdelete_p99_reported",
+      "requirement": "记录朴素基线删半后的查找 p99（绝对值随运行时变化，仅诊断）",
+      "threshold": "diagnostic only",
+      "measured": 0.005267,
+      "unit": "ms",
+      "pass": true,
+      "hard": false,
+      "detail": "Go 内存实现绝对值远小于题面 32ms；故障签名是千级链与线性斜率"
+    },
+    {
+      "name": "chain_scan_linear_fit_r2",
+      "requirement": "查找耗时随链长线性上升（题面观测）",
+      "threshold": "R^2 \u003e= 0.90",
+      "measured": 0.9986804310796483,
+      "unit": "r2",
+      "pass": true,
+      "hard": true,
+      "detail": "拟合斜率 1.685 ns/节点，截距 2ns；L=1:18ns L=16:52ns L=64:128ns L=128:245ns L=256:418ns L=512:845ns L=1024:1677ns L=1200:1958ns L=2000:3443ns"
+    },
+    {
+      "name": "chain_scan_1200_vs_128_ratio",
+      "requirement": "1200 链尾查成本应显著高于 128 链（链长比 9.4x）",
+      "threshold": "ratio \u003e= 4.0",
+      "measured": 7.9918367346938775,
+      "unit": "x",
+      "pass": true,
+      "hard": true,
+      "detail": "实测比值 8.0x"
+    },
+    {
+      "name": "tombstone_chain_physically_retained",
+      "requirement": "说明删除后链不收缩的回归机制：600 墓碑仍在 1200 物理链上被扫描",
+      "threshold": "marked == 600",
+      "measured": 600,
+      "unit": "tombstones",
+      "pass": true,
+      "hard": false,
+      "detail": "含墓碑尾查中位 2078ns；bigdir Delete 真摘链，叶子链结构上限 15"
+    }
+  ],
+  "pass": true
+}

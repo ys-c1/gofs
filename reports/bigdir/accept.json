@@ -1,0 +1,134 @@
+{
+  "scenario": "accept",
+  "started_at": "2026-12-11T02:31:08+08:00",
+  "duration_s": 0.621506234,
+  "host": {
+    "cpus": 16,
+    "go_version": "go1.26.8",
+    "goarch": "amd64",
+    "mem_available_mb_at_start": 2297,
+    "mem_total_mb": 7837,
+    "os": "linux"
+  },
+  "config": {
+    "chain_limit": 40,
+    "delete_half": 250000,
+    "entries": 500000,
+    "lookup_budget_ms": 2,
+    "memory_budget_mb": 128,
+    "seed": 11400714819323198485
+  },
+  "gates": [
+    {
+      "name": "full_count_500000",
+      "requirement": "单个目录装载到 500000 项边界",
+      "threshold": "Len == 500000",
+      "measured": 500000,
+      "unit": "entries",
+      "pass": true,
+      "hard": true,
+      "detail": "装载耗时 0.24s"
+    },
+    {
+      "name": "chain_full_under_40",
+      "requirement": "满载最长链不超过 40",
+      "threshold": "MaxChain \u003c= 40（结构上限 15）",
+      "measured": 15,
+      "unit": "nodes",
+      "pass": true,
+      "hard": true,
+      "detail": "子表 346 张，最大深度 1"
+    },
+    {
+      "name": "memory_accounted_under_128mb",
+      "requirement": "目录结构自身记账内存不超过 128MB",
+      "threshold": "AccountedBytes \u003c= 128 MiB",
+      "measured": 22.626075744628906,
+      "unit": "MB",
+      "pass": true,
+      "hard": true,
+      "detail": "HeapAlloc=24.9MB"
+    },
+    {
+      "name": "process_peak_rss_under_128mb",
+      "requirement": "验收进程峰值 RSS 不超过 128MB（强口径）",
+      "threshold": "rusage Maxrss \u003c= 128 MB",
+      "measured": 30.265625,
+      "unit": "MB",
+      "pass": true,
+      "hard": true,
+      "detail": "含 Go 运行时与测试/验证程序自身"
+    },
+    {
+      "name": "after_delete_half_count",
+      "requirement": "删除一半后剩 250000 项",
+      "threshold": "Len == 250000",
+      "measured": 250000,
+      "unit": "entries",
+      "pass": true,
+      "hard": true,
+      "detail": "删除耗时 0.17s"
+    },
+    {
+      "name": "chain_after_delete_half_under_40",
+      "requirement": "删除一半后最长链不超过 40（事故场景的直接回归门）",
+      "threshold": "MaxChain \u003c= 40",
+      "measured": 13,
+      "unit": "nodes",
+      "pass": true,
+      "hard": true,
+      "detail": "子表 169 张（分裂 346/合并 177），记账 12.1MB，峰值 RSS 35.1MB"
+    },
+    {
+      "name": "memory_after_delete_under_128mb",
+      "requirement": "删半后内存随真摘链回落，不被墓碑/垃圾撑住",
+      "threshold": "AccountedBytes \u003c= 128 MiB",
+      "measured": 12.061386108398438,
+      "unit": "MB",
+      "pass": true,
+      "hard": true,
+      "detail": "HeapAlloc=13.4MB，进程峰值 RSS=35.1MB"
+    },
+    {
+      "name": "final_full_keyspace_readback",
+      "requirement": "50 万次回读：存活项节点号全对、已删项全 NotFound",
+      "threshold": "mismatch == 0 且 read_error == 0 且 deleted_visible == 0",
+      "measured": 0,
+      "unit": "bad reads",
+      "pass": true,
+      "hard": true,
+      "detail": "mismatch=0 unexpected_error=0 deleted_still_visible=0"
+    },
+    {
+      "name": "read_p99_under_2ms",
+      "requirement": "查找 p99 不超过 2ms（事故时 32ms）",
+      "threshold": "p99 \u003c= 2000 us",
+      "measured": 0.93,
+      "unit": "us",
+      "pass": true,
+      "hard": true,
+      "detail": "avg=0.0003ms p50=269ns p99=0.0009ms p999=0.0036ms max=194.706µs"
+    },
+    {
+      "name": "read_p999_under_2ms",
+      "requirement": "99.9 分位查找同样不超过 2ms，留调度抖动余量",
+      "threshold": "p999 \u003c= 2000 us",
+      "measured": 3.644,
+      "unit": "us",
+      "pass": true,
+      "hard": true,
+      "detail": "max=194.706µs（单样本，仅记录不作门）"
+    },
+    {
+      "name": "read_avg_under_1ms",
+      "requirement": "平均查找耗时留有数量级余量",
+      "threshold": "avg \u003c= 1000 us",
+      "measured": 0.324,
+      "unit": "us",
+      "pass": true,
+      "hard": true,
+      "detail": "单线程无竞争采样"
+    }
+  ],
+  "pass": true
+}

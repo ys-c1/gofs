@@ -1,0 +1,90 @@
+{
+  "scenario": "long",
+  "started_at": "2026-12-11T02:27:02+08:00",
+  "duration_s": 24.28490457,
+  "host": {
+    "cpus": 16,
+    "go_version": "go1.26.8",
+    "goarch": "amd64",
+    "mem_available_mb_at_start": 2206,
+    "mem_total_mb": 7837,
+    "os": "linux"
+  },
+  "config": {
+    "background_readers": 4,
+    "churn_per_round": 4000,
+    "duration_s": 24,
+    "entries": 500000,
+    "window_samples": 2000
+  },
+  "gates": [
+    {
+      "name": "long_window_read_p99_under_2ms",
+      "requirement": "每个 churn 窗口的查找 p99 都不超过 2ms，长期不退化",
+      "threshold": "max window p99 \u003c= 2000 us",
+      "measured": 9.387,
+      "unit": "us",
+      "pass": true,
+      "hard": true,
+      "detail": "共 607 个窗口，最差窗口 p99=0.0094ms"
+    },
+    {
+      "name": "long_max_chain_under_40",
+      "requirement": "长期 churn 全程最长链不超过 40",
+      "threshold": "MaxChain \u003c= 40",
+      "measured": 15,
+      "unit": "nodes",
+      "pass": true,
+      "hard": true
+    },
+    {
+      "name": "long_count_preserved_at_boundary",
+      "requirement": "每轮同名删建后目录项数始终等于 500000",
+      "threshold": "count_violations == 0",
+      "measured": 0,
+      "unit": "rounds",
+      "pass": true,
+      "hard": true
+    },
+    {
+      "name": "long_accounted_no_drift",
+      "requirement": "结构内存无长期漂移（分裂/合并与节点回收平衡）",
+      "threshold": "last_third_median / first_third_median \u003c= 1.15",
+      "measured": 1,
+      "unit": "ratio",
+      "pass": true,
+      "hard": true,
+      "detail": "前段中位数 22.6MB，后段中位数 22.6MB；末轮记账 22.6MB"
+    },
+    {
+      "name": "long_peak_rss_under_128mb",
+      "requirement": "长期运行进程峰值 RSS 不超过 128MB",
+      "threshold": "rusage Maxrss \u003c= 128 MB",
+      "measured": 66.515625,
+      "unit": "MB",
+      "pass": true,
+      "hard": true,
+      "detail": "采样 RSS 峰值 66.5MB，窗口数 607"
+    },
+    {
+      "name": "long_final_readback_matches_latest",
+      "requirement": "长期 churn 后 50 万名字全部读到各自最近节点号",
+      "threshold": "mismatch == 0",
+      "measured": 0,
+      "unit": "mismatches",
+      "pass": true,
+      "hard": true
+    },
+    {
+      "name": "long_duration_completed",
+      "requirement": "长期场景跑满配置时长的 90%",
+      "threshold": "elapsed \u003e= 22s",
+      "measured": 24.28490457,
+      "unit": "s",
+      "pass": true,
+      "hard": true,
+      "detail": "churn 轮次 607，后台读者 4 个"
+    }
+  ],
+  "pass": true
+}
