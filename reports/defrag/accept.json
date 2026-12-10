@@ -1,0 +1,200 @@
+{
+  "tool": "gofs/internal/defrag cmd/defragcheck",
+  "uid": "reczz28juXWUWyYN",
+  "scenario": "accept-sla",
+  "generatedAt": "2026-12-11T04:34:00+08:00",
+  "host": {
+    "goVersion": "go1.26.8",
+    "goarch": "amd64",
+    "goos": "linux",
+    "numCPU": 16
+  },
+  "config": {
+    "goMemoryLimitBytes": 367001600,
+    "latencyModel": {
+      "bandwidthBytesPerSec": 419430400,
+      "note": "确定性单设备排队模型；基线按题面 p99≈4ms 校准，smart=1MiB 量子+读优先+量子间退让；一致性由真实拷贝/并发测试保证",
+      "quantumBytes": 1048576,
+      "readRatePerSec": 200,
+      "reads": 20000,
+      "scopeLiveBytes": 17616076800,
+      "yieldGapNs": 200000
+    },
+    "story": {
+      "budgetBytes": 21474836480,
+      "incidentMoves": 1200,
+      "segments": 1600,
+      "stopDegree": 0.045,
+      "totalUnits": 20000,
+      "unitBytes": 1048576
+    }
+  },
+  "metrics": {
+    "engine": {
+      "runId": 1,
+      "startedAt": "2026-12-11T04:34:00.008690882+08:00",
+      "finishedAt": "2026-12-11T04:34:00.024814827+08:00",
+      "duration": "16.123948ms",
+      "durationNs": 16123948,
+      "degreeBefore": 0.08,
+      "degreeAfter": 0.04135,
+      "freeDegreeBefore": 0.8298720717727197,
+      "freeDegreeAfter": 0.7171457052666557,
+      "segmentsBefore": 1600,
+      "segmentsAfter": 1600,
+      "batches": 4,
+      "moves": 773,
+      "movedUnits": 2052,
+      "movedBytes": 2151677952,
+      "budgetBytes": 21474836480,
+      "stopReason": "degree-target",
+      "throttleYields": 1279,
+      "finalGap": "0s"
+    },
+    "latency": {
+      "baselineMakespanNs": 45365532210,
+      "durationRatio": 1.2624615890955069,
+      "idleP99": "4.452621ms",
+      "idleP99Ns": 4452621,
+      "naiveP99": "146.864668ms",
+      "naiveP99Ns": 146864668,
+      "smartMakespanNs": 57272241884,
+      "smartMaxNs": 9040150,
+      "smartMaxQueue": 9,
+      "smartP99": "5.88717ms",
+      "smartP999Ns": 7286173,
+      "smartP99Ns": 5887170
+    },
+    "liveConcurrency": {
+      "segments": 48,
+      "reads": 4000,
+      "badReads": 0,
+      "readErrors": 0,
+      "compactors": 3,
+      "compactorRuns": 3,
+      "compactorErrs": 0,
+      "runId": 1,
+      "realReadP99": 15141,
+      "elapsed": 50566230
+    },
+    "memory": {
+      "currentRSSBytes": 21356544,
+      "currentRSSMB": 20.3671875,
+      "heapAllocBytes": 30147808,
+      "numGoroutine": 1,
+      "peakRSSBytes": 20992000,
+      "peakRSSMB": 20.01953125,
+      "sysBytes": 43923720
+    }
+  },
+  "gates": [
+    {
+      "id": "start-frag-008",
+      "name": "启动碎片度=0.08",
+      "required": "≈ 0.0800",
+      "measured": "0.08000",
+      "pass": true,
+      "hard": true,
+      "detail": "题面场景校准"
+    },
+    {
+      "id": "final-frag-lt-005",
+      "name": "整理后碎片度 \u003c 0.05",
+      "required": "\u003c 0.05",
+      "measured": "0.04135",
+      "pass": true,
+      "hard": true,
+      "detail": "停止原因=degree-target，4 批 773 段"
+    },
+    {
+      "id": "moved-bytes-le-20gb",
+      "name": "搬迁字节 ≤ 20GB",
+      "required": "≤ 20.00 GiB",
+      "measured": "2.00 GiB",
+      "pass": true,
+      "hard": true,
+      "detail": "实际搬迁 2052 单位（1 单位=1MiB），预算 20480"
+    },
+    {
+      "id": "engine-stop-target",
+      "name": "引擎因达到碎片目标正常停止",
+      "required": "degree-target",
+      "measured": "degree-target",
+      "pass": true,
+      "hard": true,
+      "detail": "预算/无空间等异常停止会在此暴露"
+    },
+    {
+      "id": "baseline-p99-calibrated",
+      "name": "无整理基线 p99 校准到题面 4ms",
+      "required": "3–6ms",
+      "measured": "4.452621ms",
+      "pass": true,
+      "hard": true,
+      "detail": "校准混合服务分布 + Poisson 读流，确定性种子 23"
+    },
+    {
+      "id": "smart-p99-le-12ms",
+      "name": "整理期间读 p99 ≤ 12ms",
+      "required": "≤ 12ms",
+      "measured": "5.88717ms",
+      "pass": true,
+      "hard": true,
+      "detail": "1MiB 量子 + 读优先调度 + AIMD 退让；naive 对照=146.864668ms"
+    },
+    {
+      "id": "smart-much-better-than-naive",
+      "name": "智能策略相对故障对照显著降尾延迟",
+      "required": "smart p99 \u003c naive/4",
+      "measured": "smart=5.88717ms naive=146.864668ms",
+      "pass": true,
+      "hard": true,
+      "detail": "量化调度策略的修复效果"
+    },
+    {
+      "id": "duration-ratio-le-1_5",
+      "name": "整理耗时 ≤ 基线 1.5 倍",
+      "required": "ratio ≤ 1.5",
+      "measured": "1.262",
+      "pass": true,
+      "hard": true,
+      "detail": "在线调度 makespan=57.272241884s / 最大吞吐基线=45.36553221s"
+    },
+    {
+      "id": "naive-control-reproduced",
+      "name": "故障对照复现约 150ms 尾延迟",
+      "required": "80–220ms",
+      "measured": "146.864668ms",
+      "pass": true,
+      "hard": false,
+      "detail": "诊断对照项（非修复门）：证明模型与题面症状同量级"
+    },
+    {
+      "id": "live-reads-consistent",
+      "name": "并发整理时读到的内容一致",
+      "required": "bad=0 且 readErr=0",
+      "measured": "reads=4000 bad=0 readErr=0",
+      "pass": true,
+      "hard": true,
+      "detail": "8 读者 × 500 次真实 CRC 核对 + 静止全量回读 48 段；真实读 p99=15.141µs"
+    },
+    {
+      "id": "live-compaction-single-flight",
+      "name": "并发整理调用全部成功且单飞",
+      "required": "compErr=0 且 RunID 一致",
+      "measured": "compactors=3 runs=3 errs=0 runId=1",
+      "pass": true,
+      "hard": true,
+      "detail": "3 个并发 Compact 调用共享同一次运行报告（包级 TestCompactSingleFlight 另有计数证明）"
+    },
+    {
+      "id": "process-rss-le-400mb",
+      "name": "验收进程峰值内存 ≤ 400MB",
+      "required": "≤ 400 MB",
+      "measured": "peak=20.0 MB current=20.4 MB",
+      "pass": true,
+      "hard": true,
+      "detail": "HeapAlloc=28.8MB Sys=41.9MB goroutines=1；拷贝缓冲上限 1MiB、元数据规模 O(段数)"
+    }
+  ]
+}

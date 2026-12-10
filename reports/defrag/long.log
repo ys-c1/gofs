@@ -1,0 +1,18 @@
+
+== 场景 long-boundary-soak ==
+  [PASS] [硬门] 跑满约定周期且无错误                             要求=60 周期                        实测=cycles=60 err=<nil>
+         2.970765278s
+  [PASS] [硬门] 每次触发整理都回到停止线以下                         要求=全部 run 收敛                    实测=runs=3 converged=3 noSpace=0
+         滞回控制器只在 degree≥0.08 启动，每轮以 degree≤0.045 结束
+  [PASS] [硬门] 边界带内存在跳过、阈值外存在触发                       要求=runs≥2 且 skips≥10            实测=runs=3 skips=57
+         churn 逐周期抬升碎片度，带内不空转、越线才整理
+  [PASS] [硬门] 长期运行中碎片度不失控                            要求=max ≤ 0.15                   实测=max=0.0824
+         题面故障后曾升到 0.12；修复策略下峰值由触发线附近控制
+  [PASS] [硬门] 长稳进程峰值内存 ≤ 400MB                       要求=≤ 400 MB                     实测=peak=18.0 MB
+         采样 15 个；末堆 4.2MB
+  [PASS] [硬门] RSS 无单调漂移                              要求=后/前中位数 ≤ 1.30                实测=ratio=1.116
+         元数据规模恒定（段数随 churn 有界增减），搬运缓冲有界复用
+  [PASS] [硬门] goroutine 不泄漏                          要求=末-初 ≤ +4                     实测=initial=1 final=1 delta=0
+         引擎整理同步执行，不残留后台 goroutine
+报告已写入 /home/ys/feedback/uidreczz28juXWUWyYN/reports/defrag/long.json
+long 边界长稳全部硬门通过

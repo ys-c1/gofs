@@ -1,0 +1,66 @@
+{
+  "tool": "gofs/internal/defrag cmd/defragcheck",
+  "uid": "reczz28juXWUWyYN",
+  "scenario": "naive-reproduction",
+  "generatedAt": "2026-12-11T04:33:59+08:00",
+  "host": {
+    "goVersion": "go1.26.8",
+    "goarch": "amd64",
+    "goos": "linux",
+    "numCPU": 16
+  },
+  "config": {
+    "incidentMoves": 1200,
+    "seed": 23,
+    "segments": 1600,
+    "unitBytes": 1048576
+  },
+  "metrics": {
+    "appendedBytes": 3494903808,
+    "appendedUnits": 3333,
+    "fragmentationAfter": 0.12000171431020443,
+    "fragmentationBefore": 0.08,
+    "naiveMaxQueue": 44,
+    "naiveReadP99": "146.864668ms",
+    "naiveReadP999": "159.180902ms",
+    "naiveReadP99Ns": 146864668
+  },
+  "gates": [
+    {
+      "id": "naive-moves",
+      "name": "搬迁段数恰为 1200",
+      "required": "== 1200",
+      "measured": "1200",
+      "pass": true,
+      "hard": true,
+      "detail": "对照策略按题面搬迁 1200 个最短中间段"
+    },
+    {
+      "id": "naive-frag-start",
+      "name": "初始碎片度校准为 0.08",
+      "required": "≈ 0.0800",
+      "measured": "0.08000",
+      "pass": true,
+      "hard": true,
+      "detail": "1600 段 / 总长 20000 单位"
+    },
+    {
+      "id": "naive-frag-rise",
+      "name": "搬迁后碎片度反升",
+      "required": "\u003e 0.10 且 \u003e 初始×1.3",
+      "measured": "0.12000",
+      "pass": true,
+      "hard": true,
+      "detail": "只复制不回收：游程数 1600→2800，总长 20000→23333，得 0.1200"
+    },
+    {
+      "id": "naive-p99-pathology",
+      "name": "整理期读 p99 复现 150ms 级恶化",
+      "required": "≥ 80ms（题面 150ms）",
+      "measured": "146.864668ms",
+      "pass": true,
+      "hard": true,
+      "detail": "整段大 I/O 背靠背 FIFO 争用，仿真 p99=146.864668ms（题面观测 4ms→150ms）"
+    }
+  ]
+}

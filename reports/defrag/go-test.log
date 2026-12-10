@@ -1,0 +1,43 @@
+?   	gofs/cmd/defragcheck	[no test files]
+?   	gofs/cmd/gofs	[no test files]
+ok  	gofs/internal/acl	0.013s
+ok  	gofs/internal/audit	0.007s
+ok  	gofs/internal/bitmap	0.009s
+ok  	gofs/internal/bitmapfault	0.006s
+ok  	gofs/internal/block	0.008s
+ok  	gofs/internal/defrag	1.480s
+ok  	gofs/internal/dir	0.009s
+ok  	gofs/internal/dircache	0.004s
+ok  	gofs/internal/dirfault	0.006s
+ok  	gofs/internal/extent	0.010s
+ok  	gofs/internal/extentfault	0.009s
+ok  	gofs/internal/extentmap	0.007s
+ok  	gofs/internal/fsck	0.004s
+ok  	gofs/internal/fsync	0.008s
+ok  	gofs/internal/inode	0.005s
+ok  	gofs/internal/inodecache	0.010s
+ok  	gofs/internal/inodefault	0.003s
+ok  	gofs/internal/journal	0.003s
+ok  	gofs/internal/journalfault	0.004s
+ok  	gofs/internal/link	0.002s
+ok  	gofs/internal/linkfault	0.008s
+ok  	gofs/internal/lookup	0.011s
+?   	gofs/internal/model	[no test files]
+ok  	gofs/internal/mount	0.009s
+ok  	gofs/internal/path	0.005s
+ok  	gofs/internal/quota	0.002s
+ok  	gofs/internal/recovery	0.008s
+ok  	gofs/internal/rename	0.005s
+ok  	gofs/internal/renamefault	0.006s
+ok  	gofs/internal/repairfs	0.002s
+ok  	gofs/internal/reserve	0.007s
+ok  	gofs/internal/scrub	0.003s
+ok  	gofs/internal/scrubfault	0.002s
+ok  	gofs/internal/snapshot	0.003s
+ok  	gofs/internal/sparse	0.002s
+ok  	gofs/internal/superblock	0.002s
+ok  	gofs/internal/superfault	0.002s
+ok  	gofs/internal/truncate	0.002s
+ok  	gofs/internal/writeback	0.002s
+ok  	gofs/internal/xattr	0.002s
+ok  	gofs/internal/xattrfault	0.002s

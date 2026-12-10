@@ -1,0 +1,28 @@
+
+== 场景 accept-sla ==
+  [PASS] [硬门] 启动碎片度=0.08                             要求=≈ 0.0800                     实测=0.08000
+         题面场景校准
+  [PASS] [硬门] 整理后碎片度 < 0.05                          要求=< 0.05                       实测=0.04135
+         停止原因=degree-target，4 批 773 段
+  [PASS] [硬门] 搬迁字节 ≤ 20GB                            要求=≤ 20.00 GiB                  实测=2.00 GiB
+         实际搬迁 2052 单位（1 单位=1MiB），预算 20480
+  [PASS] [硬门] 引擎因达到碎片目标正常停止                          要求=degree-target                实测=degree-target
+         预算/无空间等异常停止会在此暴露
+  [PASS] [硬门] 无整理基线 p99 校准到题面 4ms                    要求=3–6ms                        实测=4.452621ms
+         校准混合服务分布 + Poisson 读流，确定性种子 23
+  [PASS] [硬门] 整理期间读 p99 ≤ 12ms                       要求=≤ 12ms                       实测=5.88717ms
+         1MiB 量子 + 读优先调度 + AIMD 退让；naive 对照=146.864668ms
+  [PASS] [硬门] 智能策略相对故障对照显著降尾延迟                       要求=smart p99 < naive/4          实测=smart=5.88717ms naive=146.864668ms
+         量化调度策略的修复效果
+  [PASS] [硬门] 整理耗时 ≤ 基线 1.5 倍                        要求=ratio ≤ 1.5                  实测=1.262
+         在线调度 makespan=57.272241884s / 最大吞吐基线=45.36553221s
+  [PASS] 故障对照复现约 150ms 尾延迟                      要求=80–220ms                     实测=146.864668ms
+         诊断对照项（非修复门）：证明模型与题面症状同量级
+  [PASS] [硬门] 并发整理时读到的内容一致                           要求=bad=0 且 readErr=0            实测=reads=4000 bad=0 readErr=0
+         8 读者 × 500 次真实 CRC 核对 + 静止全量回读 48 段；真实读 p99=15.141µs
+  [PASS] [硬门] 并发整理调用全部成功且单飞                          要求=compErr=0 且 RunID 一致         实测=compactors=3 runs=3 errs=0 runId=1
+         3 个并发 Compact 调用共享同一次运行报告（包级 TestCompactSingleFlight 另有计数证明）
+  [PASS] [硬门] 验收进程峰值内存 ≤ 400MB                       要求=≤ 400 MB                     实测=peak=20.0 MB current=20.4 MB
+         HeapAlloc=28.8MB Sys=41.9MB goroutines=1；拷贝缓冲上限 1MiB、元数据规模 O(段数)
+报告已写入 /home/ys/feedback/uidreczz28juXWUWyYN/reports/defrag/accept.json
+accept 全部硬门通过

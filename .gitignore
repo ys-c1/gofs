@@ -1,0 +1,7 @@
+# 验收构建产物（由 scripts/verify_defrag.sh 生成）
+/bin/
+*.test
+*.out
+
+# 本地临时目录
+/tmp/
