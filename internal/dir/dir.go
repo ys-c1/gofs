@@ -1,8 +1,9 @@
-// Package dir 维护目录项与路径解析。
+// Package dir 维护并发安全的目录项与路径解析。
 package dir
 
 import (
 	"strings"
+	"sync"
 
 	"gofs/internal/model"
 )
@@ -15,7 +16,8 @@ type Entry struct {
 
 // Table 是目录表。
 type Table struct {
-	m map[string]int
+	mu sync.RWMutex
+	m  map[string]int
 }
 
 // New 建目录表，根目录固定为 inode 0。
@@ -26,7 +28,9 @@ func (t *Table) Link(path string, inode int) error {
 	if !strings.HasPrefix(path, "/") || path == "/" || inode < 0 {
 		return model.ErrBadOption
 	}
-	parent := t.Parent(path)
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	parent := Parent(path)
 	if _, ok := t.m[parent]; !ok {
 		return model.ErrNotFound
 	}
@@ -36,14 +40,38 @@ func (t *Table) Link(path string, inode int) error {
 
 // Lookup 解析路径。
 func (t *Table) Lookup(path string) (int, error) {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
 	if v, ok := t.m[path]; ok {
 		return v, nil
 	}
 	return 0, model.ErrNotFound
 }
 
+// Unlink 删除目录项，不存在返回 ErrNotFound。
+func (t *Table) Unlink(path string) error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if _, ok := t.m[path]; !ok {
+		return model.ErrNotFound
+	}
+	delete(t.m, path)
+	return nil
+}
+
+// Snapshot 返回目录项副本，供一致性扫描使用。
+func (t *Table) Snapshot() map[string]int {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	out := make(map[string]int, len(t.m))
+	for k, v := range t.m {
+		out[k] = v
+	}
+	return out
+}
+
 // Parent 返回父目录。
-func (t *Table) Parent(path string) string {
+func Parent(path string) string {
 	i := strings.LastIndex(path, "/")
 	if i <= 0 {
 		return "/"
@@ -52,4 +80,8 @@ func (t *Table) Parent(path string) string {
 }
 
 // Len 返回目录项数。
-func (t *Table) Len() int { return len(t.m) }
+func (t *Table) Len() int {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return len(t.m)
+}

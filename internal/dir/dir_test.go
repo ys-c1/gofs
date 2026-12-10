@@ -20,7 +20,7 @@ func TestLinkLookup(t *testing.T) {
 	if id, err := d.Lookup("/a/b"); err != nil || id != 5 {
 		t.Fatalf("解析不对：%d %v", id, err)
 	}
-	if d.Parent("/a/b") != "/a" {
-		t.Fatalf("父目录不对：%s", d.Parent("/a/b"))
+	if Parent("/a/b") != "/a" {
+		t.Fatalf("父目录不对：%s", Parent("/a/b"))
 	}
 }
